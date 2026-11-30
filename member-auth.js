@@ -9,7 +9,12 @@ if(!out||!inside)return;
 if(!window.supabase||typeof window.supabase.createClient!=='function') {msg('Login service could not load. Check your internet connection and refresh.',true);return;}
 const client=window.supabase.createClient(PROJECT_URL,PUBLISHABLE_KEY);
 const site='https://earthandessence.github.io/earth-essence-preview/';
-function render(user){out.hidden=!!user;inside.hidden=!user;$('auth-user-email').textContent=user?.email||'';}
+const checkout=document.querySelector('#membership .membership-plan.featured button');
+let eligible=false, checking=false, revision=0;
+function refreshCheckout(){if(!checkout)return;checkout.disabled=!eligible||checking;checkout.setAttribute('aria-disabled',String(checkout.disabled));checkout.textContent=eligible?'Test Subscription — No Real Charge':'Checkout not connected yet';}
+async function checkEligibility(user,current){if(!user||current!==revision)return;const {data,error}=await client.rpc('ee_can_test_checkout');if(current!==revision)return;eligible=!error&&data===true;refreshCheckout();}
+if(checkout)checkout.addEventListener('click',async()=>{if(!eligible||checking)return;checking=true;refreshCheckout();try{const {data,error}=await client.functions.invoke('create-checkout-session',{body:{request_id:crypto.randomUUID()}});if(error)throw error;const url=new URL(data?.checkout_url||'');if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw Error('Sandbox checkout unavailable');location.assign(url.href);}catch(e){msg('Test checkout unavailable or pending. Do not retry until status is checked.',true);}finally{checking=false;refreshCheckout();}});
+function render(user){eligible=false;refreshCheckout();const current=++revision;setTimeout(()=>checkEligibility(user,current).catch(()=>{}),0);out.hidden=!!user;inside.hidden=!user;$('auth-user-email').textContent=user?.email||'';}
 const credentials=()=>({email:$('auth-email').value.trim(),password:$('auth-password').value});
 const busy=flag=>['auth-signup','auth-signin','auth-reset','auth-signout'].forEach(id=>{$(id).disabled=flag});
 async function perform(work){busy(true);msg('Please wait…');try{await work()}catch(e){msg(e?.message||'Something went wrong. Please try again.',true)}finally{busy(false)}}
