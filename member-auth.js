@@ -15,6 +15,23 @@ let eligible=false, checking=false, revision=0;
 function refreshCheckout(){if(!checkout)return;checkout.disabled=!eligible||checking;checkout.setAttribute('aria-disabled',String(checkout.disabled));checkout.textContent=eligible?'Test Subscription — No Real Charge':'Checkout not connected yet';}
 async function checkEligibility(user,current){if(!user||current!==revision)return;const status=await client.rpc('ee_own_test_membership_status');if(current!==revision)return;if(status.error){if(membershipStatus)membershipStatus.textContent='Subscription status: Unable to verify.';msg('Unable to verify test membership.',true);return;}if(status.data===true){eligible=false;refreshCheckout();if(checkout)checkout.textContent='Active — Test Membership';if(membershipStatus)membershipStatus.textContent='Subscription status: Active — Test Membership';msg('Active — Test Membership. No real payment or paid content access.');const sample=await client.rpc('ee_test_member_welcome');if(current!==revision)return;if(!sample.error&&typeof sample.data==='string'&&welcome){welcome.textContent=sample.data;welcome.hidden=false;}else{msg('Test membership active, but welcome message could not be verified.',true);}return;}if(membershipStatus)membershipStatus.textContent='Subscription status: No active test membership.';const {data,error}=await client.rpc('ee_can_test_checkout');if(current!==revision)return;eligible=!error&&data===true;refreshCheckout();if(!eligible)return;const result=await client.functions.invoke('ee-sandbox-check',{body:{}});if(current!==revision)return;const d=result.data;if(result.error||!d){msg('Sandbox configuration check could not run.',true);return;}msg('Sandbox check: test key '+(d.testKey?'OK':'FAILED')+' · $25 monthly price '+(d.priceValid?'OK':'FAILED')+' · webhook secret '+(d.webhookSecretPresent?'present':'missing')+'. Test configuration checked.',!(d.testKey&&d.priceValid&&d.webhookSecretPresent));}
 if(checkout)checkout.addEventListener('click',async()=>{if(!eligible||checking)return;checking=true;refreshCheckout();try{const {data,error}=await client.functions.invoke('create-checkout-session',{body:{request_id:crypto.randomUUID()}});if(error)throw error;const url=new URL(data?.checkout_url||'');if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw Error('Sandbox checkout unavailable');location.assign(url.href);}catch(e){msg('Test checkout unavailable or pending. Do not retry until status is checked.',true);}finally{checking=false;refreshCheckout();}});
+const portal=document.createElement('button');
+portal.type='button';portal.className='secondary';portal.textContent='Manage Membership — Test';
+inside.appendChild(portal);
+portal.addEventListener('click',async()=>{
+ if(portal.disabled)return;
+ portal.disabled=true;
+ const current=revision;
+ try{
+ const {data,error}=await client.functions.invoke('create-test-portal-session',{body:{}});
+ if(current!==revision)return;
+ if(error)throw error;
+ const url=new URL(data?.portal_url||'');
+ if(url.origin!=='https://billing.stripe.com')throw Error('Invalid portal URL');
+ location.assign(url.href);
+ }catch{if(current===revision)msg('Test billing portal unavailable. A test billing account is required.',true);}
+ finally{portal.disabled=false;}
+});
 function render(user){if(welcome){welcome.hidden=true;welcome.textContent='';}if(membershipStatus)membershipStatus.textContent='Subscription status: Checking…';eligible=false;refreshCheckout();const current=++revision;setTimeout(()=>checkEligibility(user,current).catch(()=>{}),0);out.hidden=!!user;inside.hidden=!user;$('auth-user-email').textContent=user?.email||'';}
 const credentials=()=>({email:$('auth-email').value.trim(),password:$('auth-password').value});
 const busy=flag=>['auth-signup','auth-signin','auth-reset','auth-signout'].forEach(id=>{$(id).disabled=flag});
