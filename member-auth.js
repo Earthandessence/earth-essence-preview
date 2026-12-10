@@ -32,7 +32,12 @@ portal.addEventListener('click',async()=>{
  }catch{if(current===revision)msg('Test billing portal unavailable. A test billing account is required.',true);}
  finally{portal.disabled=false;}
 });
-function render(user){if(welcome){welcome.hidden=true;welcome.textContent='';}if(membershipStatus)membershipStatus.textContent='Subscription status: Checking…';eligible=false;refreshCheckout();const current=++revision;setTimeout(()=>checkEligibility(user,current).catch(()=>{}),0);out.hidden=!!user;inside.hidden=!user;$('auth-user-email').textContent=user?.email||'';}
+const circle=document.createElement('section');
+circle.style.cssText='margin-top:20px;padding:22px;border:1px solid #b99a60;border-radius:18px;background:#123b2c;color:#fff5dc';
+const circleTitle=document.createElement('h3');circleTitle.textContent='✧ The Fairy Circle ✧';circleTitle.style.color='#e9cb8b';
+const circleBody=document.createElement('div');circle.append(circleTitle,circleBody);inside.appendChild(circle);
+async function loadCircle(current){circleBody.textContent='Checking the garden gates…';const {data,error}=await client.from('ee_fairy_circle_test').select('title,body').order('slug');if(current!==revision)return;circleBody.replaceChildren();if(error||!data?.length){circleBody.textContent='The garden gates are closed. An active test membership is required.';return;}for(const entry of data){const h=document.createElement('h4'),p=document.createElement('p');h.textContent=entry.title;p.textContent=entry.body;circleBody.append(h,p);}}
+function render(user){if(welcome){welcome.hidden=true;welcome.textContent='';}if(membershipStatus)membershipStatus.textContent='Subscription status: Checking…';eligible=false;refreshCheckout();const current=++revision;circleBody.textContent='';if(user)setTimeout(()=>loadCircle(current).catch(()=>{if(current===revision)circleBody.textContent='Unable to verify garden access.'}),0);setTimeout(()=>checkEligibility(user,current).catch(()=>{}),0);out.hidden=!!user;inside.hidden=!user;$('auth-user-email').textContent=user?.email||'';}
 const credentials=()=>({email:$('auth-email').value.trim(),password:$('auth-password').value});
 const busy=flag=>['auth-signup','auth-signin','auth-reset','auth-signout'].forEach(id=>{$(id).disabled=flag});
 async function perform(work){busy(true);msg('Please wait…');try{await work()}catch(e){msg(e?.message||'Something went wrong. Please try again.',true)}finally{busy(false)}}
