@@ -46,7 +46,7 @@ function renderProfileTab(p,section){
   host.style.display='block';
   host.hidden=false;
   host.replaceChildren();
-  const rows=section==='uses'&&p.expanded_monograph&&benefitSections[p.scientific]?[...content.uses,['Potential benefits & research topics','Explore the categories below. Traditional use and preliminary research do not establish effectiveness.'],...benefitSections[p.scientific]]:content[section]||content.overview;
+  const rows=section==='uses'&&p.expanded_monograph&&(p.benefit_sections||benefitSections[p.scientific])?[...content.uses,['Potential benefits & research topics','Explore the categories below. Traditional use and preliminary research do not establish effectiveness.'],...(p.benefit_sections||benefitSections[p.scientific])]:content[section]||content.overview;
   rows.forEach(([heading,body])=>{
     const card=document.createElement('section');card.className='profile-section'+(section==='safety'?' safety':'');
     const h=document.createElement('h3');h.textContent=heading;
