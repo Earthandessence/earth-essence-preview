@@ -38,7 +38,7 @@ function renderProfileTab(p,section){
     uses:[['Traditional context',p.tradition],['Traditional uses',p.traditional_uses]],
     preparation:[['Preparation context',p.preparation],['Important note','Educational context only, not preparation or dosage instructions. Some species are poisonous or unsafe to ingest.']],
     safety:[['Safety notes',p.safety],['Medication interactions',p.drug_interactions],['Pregnancy and breastfeeding',p.pregnancy_breastfeeding],['Unverified safety',p.unverified_safety_warning]],
-    evidence:[['Scientific evidence',p.research_evidence],['Source status',p.source_references||'Plant-specific sources have not yet been verified.']],
+    evidence:[['Clinical trial status',p.clinical_trial_status||'Research pending — human clinical trial records have not yet been systematically checked. This does not mean no trials exist.'],['Scientific evidence',p.research_evidence],['Source status',p.source_references||'Plant-specific sources have not yet been verified.']],
     identify:[['Plant identification',p.identification],['Scientific name',p.scientific],['Plant parts',p.plant_parts],['Image review','Reference imagery is not individually verified for identification or commercial licensing.']]
   };
   const host=el('profileContent');
@@ -54,7 +54,7 @@ function renderProfileTab(p,section){
     card.appendChild(h);card.appendChild(para);host.appendChild(card);
   });
   const note=document.createElement('div');note.className='profile-banner';
-  note.textContent='Educational research draft — not a verified medical reference. Species identity, photo licensing, and safety review remain pending.';
+  note.textContent='Educational information, not a medicinal recommendation or substitute for professional healthcare. Traditional and historical uses do not establish clinical effectiveness. Species identification, source accuracy and safety must be checked; natural does not always mean safe.';
   host.appendChild(note);
   document.querySelectorAll('[data-profile]').forEach(btn=>{
     const active=btn.dataset.profile===section;
