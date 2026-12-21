@@ -1,0 +1,1 @@
+grant insert (reflection_date, daily_checkin), update (reflection_date, daily_checkin) on public.ee_reflections_test to authenticated;
