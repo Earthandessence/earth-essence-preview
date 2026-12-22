@@ -1,5 +1,5 @@
 'use strict';
-const tabs=['home','plants','preparations','recipes','journal','seasons','community','membership','stones','hollow','abacus'];
+const tabs=['home','plants','preparations','recipes','journal','seasons','community','membership','stones','hollow','abacus','temple'];
 const features=[["🌱","The Book of Roots","Explore 151 educational plant profiles, with 100 more to come.","plants"],["⚗️","The Ancient Ways","Learn botanical craft with step-by-step lessons in preparation, growing, preservation, ancestral wisdom and safety.","preparations"],["🔢","The Sacred Abacus of Guidance","Explore traditional numerology and your personal numbers.","abacus"],["🍵","The Enchanted Apothecary","Explore 99 recipes and rituals across nine categories. Full details for members.","recipes"],["📖","Roots & Reflections","Make space for personal reflection with your account journal.","journal"],["🍂","The Sacred Cycle","Discover seasonal rhythms, growing traditions and nature-inspired practices.","seasons"],["🌷","Community Garden","Share knowledge and grow together in a moderated member community.","community"],["✨","The Fairy Circle","Discover membership and your enchanted garden of learning.","membership"]];
 const plantData=window.EARTH_PLANTS||[];
 const photoCache=new Map();let shown=24;let lastFocus=null;
